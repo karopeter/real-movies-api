@@ -3,7 +3,18 @@ import { HydratedDocument } from "mongoose";
 
 export type MovieDocument = HydratedDocument<Movie>;
 
-@Schema({ timestamps: true })
+@Schema({ _id: false })
+export class MovieImage {
+  @Prop({ required: true })
+  url: string;
+
+  @Prop({ required: true })
+  publicId: string;
+}
+
+export const MovieImageSchema = SchemaFactory.createForClass(MovieImage);
+
+@Schema({  timestamps: true })
 export class Movie {
     @Prop({ required: true, trim: true })
     title: string;
@@ -13,6 +24,9 @@ export class Movie {
 
     @Prop({ required: true })
     genre: string;
+
+    @Prop({ type: [MovieImageSchema], default: [] })
+    images: MovieImage[];
 
     @Prop({ required: true })
     releaseYear: number;

@@ -1,8 +1,15 @@
-import { Body, Controller, Get, Post, Put, Delete, Query, HttpCode, HttpStatus, ParseIntPipe, Param, ParseUUIDPipe, UseGuards} from '@nestjs/common';
+import { 
+   Body, Controller, Get, Post, Put, Delete, Query, HttpCode, 
+   HttpStatus, ParseIntPipe, Param, ParseUUIDPipe, UseGuards,
+   UseInterceptors, UploadedFiles
+  } from '@nestjs/common';
 import type { UUID } from 'crypto';
 import { MoviesService } from './movies.service.js';
 import { CreateMovieDto } from './create-movie.dto.js';
 import { ParseObjectIdPipe } from './pipes/parse-object-id.pipe.js';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { MAX_IMAGES, imageUploadOptions } from './image-upload.config.js';
+import { AuthGuard } from '../auth/auth.guard.js';
 //import { MoviesGuard } from './movies.guard.js';
 import { UpdateMovieDto } from './update-movie.dto.js';
 
@@ -27,22 +34,30 @@ export class MoviesController {
 
     // POST /movies
     @Post()
-    create(@Body() createMovieDto: CreateMovieDto) {
-        return this.movieService.create(createMovieDto);
+    @UseGuards(AuthGuard)
+    @UseInterceptors(FilesInterceptor('images', MAX_IMAGES, imageUploadOptions))
+    create(
+      @Body() createMovieDto: CreateMovieDto,
+     @UploadedFiles() files: Express.Multer.File[],
+    ) {
+        return this.movieService.create(createMovieDto, files);
     }
 
     // PUT /movies/:id
     @Put(':id')
+    @UseGuards(AuthGuard)
+    @UseInterceptors(FilesInterceptor('images', MAX_IMAGES, imageUploadOptions))
     update(
       @Param('id', ParseObjectIdPipe) id: string,
       @Body() UpdateMovieDto: UpdateMovieDto,
+      @UploadedFiles() files: Express.Multer.File[],
     ) {
-     return this.movieService.update(id, UpdateMovieDto);
+     return this.movieService.update(id, UpdateMovieDto, files);
     }
 
     // DELETE /movies/:id
     @Delete(':id')
-    // @UseGuards(MoviesGuard)
+    @UseGuards(AuthGuard)
     @HttpCode(HttpStatus.NO_CONTENT)
     remove(@Param('id', ParseObjectIdPipe) id: string) {
         return this.movieService.remove(id);
