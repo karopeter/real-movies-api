@@ -3,10 +3,12 @@ import {
    HttpStatus, ParseIntPipe, Param, ParseUUIDPipe, UseGuards,
    UseInterceptors, UploadedFiles
   } from '@nestjs/common';
-import type { UUID } from 'crypto';
 import { MoviesService } from './movies.service.js';
 import { CreateMovieDto } from './create-movie.dto.js';
 import { ParseObjectIdPipe } from './pipes/parse-object-id.pipe.js';
+import { RolesGuard } from '../auth/roles.guard.js';
+import { Roles } from '../auth/roles.decorator.js';
+import { Role } from '../auth/role.enum.js';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { MAX_IMAGES, imageUploadOptions } from './image-upload.config.js';
 import { AuthGuard } from '../auth/auth.guard.js';
@@ -34,7 +36,8 @@ export class MoviesController {
 
     // POST /movies
     @Post()
-    @UseGuards(AuthGuard)
+    @UseGuards(AuthGuard, RolesGuard)
+    @Roles(Role.Admin)
     @UseInterceptors(FilesInterceptor('images', MAX_IMAGES, imageUploadOptions))
     create(
       @Body() createMovieDto: CreateMovieDto,
@@ -45,7 +48,8 @@ export class MoviesController {
 
     // PUT /movies/:id
     @Put(':id')
-    @UseGuards(AuthGuard)
+    @UseGuards(AuthGuard, RolesGuard)
+    @Roles(Role.Admin)
     @UseInterceptors(FilesInterceptor('images', MAX_IMAGES, imageUploadOptions))
     update(
       @Param('id', ParseObjectIdPipe) id: string,
@@ -57,7 +61,8 @@ export class MoviesController {
 
     // DELETE /movies/:id
     @Delete(':id')
-    @UseGuards(AuthGuard)
+    @UseGuards(AuthGuard, RolesGuard)
+    @Roles(Role.Admin)
     @HttpCode(HttpStatus.NO_CONTENT)
     remove(@Param('id', ParseObjectIdPipe) id: string) {
         return this.movieService.remove(id);

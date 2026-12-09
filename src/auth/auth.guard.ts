@@ -9,7 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 
 interface AuthRequest extends Request {
-  user?: { sub: string; email: string };
+  user?: { sub: string; email: string; role: string };
 }
 
 @Injectable()

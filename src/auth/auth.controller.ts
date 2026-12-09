@@ -1,4 +1,6 @@
-import {Body, Controller, HttpStatus, Post, HttpCode } from '@nestjs/common';
+import {Body, Controller, HttpStatus, Post, HttpCode, Get, UseGuards } from '@nestjs/common';
+import { AuthGuard } from './auth.guard.js';
+import { GetUser } from './get-user.decorator.js';
 import { AuthService } from './auth.service.js';
 import { SignupDto } from './dto/signup.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -18,5 +20,12 @@ export class AuthController {
     @HttpCode(HttpStatus.OK)
     login(@Body() loginDto: LoginDto) {
         return this.authService.login(loginDto);
+    }
+
+    // GET /auth/me 
+    @Get('me')
+    @UseGuards(AuthGuard)
+    getMet(@GetUser('sub') userId: string) {
+       return this.authService.getMe(userId);
     }
 }

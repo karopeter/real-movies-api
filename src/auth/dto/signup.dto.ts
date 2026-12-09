@@ -1,4 +1,5 @@
-import { IsEmail, IsString, Length, MinLength } from "class-validator";
+import { IsEmail, IsEnum, IsOptional, IsString, Length, MinLength } from "class-validator";
+import { Role } from "../role.enum.js";
 
 export class SignupDto {
     @IsString()
@@ -11,4 +12,12 @@ export class SignupDto {
     @IsString()
     @MinLength(8)
     password: string;
+
+    @IsOptional()
+    @IsEnum(Role)
+    role?: Role;
+
+    @IsOptional()
+    @IsString()
+    adminKey?: string;
 }
