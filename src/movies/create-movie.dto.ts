@@ -1,4 +1,5 @@
 import { IsString, IsNotEmpty, IsInt, IsNumber, Length, Min, Max } from "class-validator";
+import { Type } from "class-transformer";
 
 export class CreateMovieDto {
     @IsString()
@@ -13,11 +14,13 @@ export class CreateMovieDto {
     @IsNotEmpty()
     genre: string;
 
+    @Type(() => Number)
     @IsInt()
     @Min(1888)
     @Max(2100)
     releaseYear: number;
 
+    @Type(() => Number)
     @IsNumber({ maxDecimalPlaces: 1 })
     @Min(0)
     @Max(10)
